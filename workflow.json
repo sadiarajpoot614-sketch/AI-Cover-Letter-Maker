@@ -1,0 +1,126 @@
+{
+  "name": "AI Cover Letter Maker",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Cover Letter Maker",
+        "formDescription": "Apni details likhein, AI cover letter bana dega",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Job Title",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Skills",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Experience",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000001",
+      "name": "Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a1f0c001-0000-4000-8000-00000000aaaa"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a short, professional cover letter in simple English (under 200 words).\nName: {{ $json['Name'] }}\nJob title: {{ $json['Job Title'] }}\nSkills: {{ $json['Skills'] }}\nExperience: {{ $json['Experience'] || 'Fresher' }}\nUse only these details. Do not invent anything. Plain text, no markdown."
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000002",
+      "name": "Write Letter",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {},
+        "modelName": "models/gemini-3.5-flash-lite"
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000003",
+      "name": "Gemini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Your Cover Letter",
+        "completionMessage": "={{ $json.text }}",
+        "options": {}
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000004",
+      "name": "Show Result",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        540,
+        0
+      ],
+      "webhookId": "a1f0c001-0000-4000-8000-00000000bbbb"
+    }
+  ],
+  "connections": {
+    "Form": {
+      "main": [
+        [
+          {
+            "node": "Write Letter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Letter": {
+      "main": [
+        [
+          {
+            "node": "Show Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write Letter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
